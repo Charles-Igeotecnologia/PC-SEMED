@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Endereço Digital Rural - SEMED - Manaus -AM</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Sistema de cadastro e georreferenciamento de endereços rurais em Manaus - Secretaria Municipal de Educação (SEMED) utilizando a tecnologia Plus Code da Google. Funciona offline-first.">
+  <meta name="keywords" content="endereçamento rural, semed, plus code, manaus, geoprocessamento, offline-first, pwa">
+  <meta name="theme-color" content="#1e6091">
+  
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+        crossorigin="" />
+        
+  <!-- CSS Premium -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- SIDEBAR (Desktop) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo-container">
+          <img src="https://www.manaus.am.gov.br/wp-content/uploads/2026/04/LogoQuaCorTransp.png" alt="Logo SEMED Manaus" class="brand-logo-img">
+        </div>
+        <div class="brand-info">
+          <h1>Endereço Digital</h1>
+          <p>Rural - SEMED - Manaus</p>
+        </div>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <li class="menu-item active" data-target="cadastro">
+          <button type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+            Cadastrar Local
+          </button>
+        </li>
+        <li class="menu-item" data-target="dashboard">
+          <button type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+            Dashboard
+          </button>
+        </li>
+        <li class="menu-item" data-target="mapa-view">
+          <button type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>
+            Mapa Geral
+          </button>
+        </li>
+        <li class="menu-item" data-target="tabela-view">
+          <button type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            Registros Salvos
+          </button>
+        </li>
+        <!-- NOVA ABA: Exportação de Dados -->
+        <li class="menu-item" data-target="exportar-view">
+          <button type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+            Exportar Dados
+          </button>
+        </li>
+        <!-- SOBRE O PROJETO -->
+        <li class="menu-item" data-target="sobre-view">
+          <button type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            Sobre o Projeto
+          </button>
+        </li>
+        <!-- CONFIGURAÇÕES DE MAPA OFFLINE -->
+        <li class="menu-item" data-target="config-mapa-view">
+          <button type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            Configurar Mapas
+          </button>
+        </li>
+      </nav>
+      
+      <!-- Assinatura Técnica na Sidebar (Desktop) -->
+      <div class="sidebar-credits" style="padding: 12px 4px; border-top: 1px dashed var(--border-color); margin-top: auto; margin-bottom: 12px; font-size: 0.68rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.6rem;">Desenvolvimento / RT:</span>
+        <span style="font-weight: 600; color: var(--text-primary);">Geóg. Charles Silva de Araujo</span>
+        <span style="font-weight: 500; color: var(--text-secondary);">Esp. Geoprocessamento</span>
+        <span>CREA - 19430 AM/RN</span>
+        <span style="display: flex; align-items: center; gap: 4px; margin-top: 2px;">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          (092) 99171-7039
+        </span>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="network-badge online" id="status-rede">
+          <span class="badge-dot"></span>
+          <span class="badge-text">Online</span>
+        </div>
+        <button class="theme-toggle-btn" id="btn-toggle-tema">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <span>Modo Escuro</span>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-title">
+          <h2 id="titulo-tela-atual">Novo Endereço Rural</h2>
+        </div>
+        <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
+          <!-- Botão Atalho Config Mapas (Mobile) -->
+          <button class="map-config-header-btn" id="btn-config-mapa-header" title="Configurar Mapas Offline" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition-fast);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+          
+          <button class="sync-btn" id="btn-sincronizar">
+            <svg class="sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+            <span>Sincronizar</span>
+            <span class="pending-count" id="pendentes-contador">0</span>
+          </button>
+        </div>
+      </header>
+      
+      <!-- Viewport Container -->
+      <div class="view-container">
+        
+        <!-- ==================== TELA 1: CADASTRO ==================== -->
+        <section class="view-panel active" id="view-cadastro">
+          
+          <div class="form-layout">
+            
+            <!-- 1. MAPA E GPS ACIMA -->
+            <div class="geo-capture-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div>
+                  <h3>Mapeamento Satelital e Híbrido</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">
+                    Clique na foto aérea no ponto exato do imóvel rural para capturar as coordenadas e **gerar o Plus Code com 1 clique**.
+                  </p>
+                </div>
+              </div>
+              
+              <!-- Mapa interativo em destaque widescreen -->
+              <div id="mapa-cadastro"></div>
+              
+              <!-- Painel de Controles do GPS Integrado abaixo do mapa -->
+              <div class="gps-controls-row">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <div class="gps-status">
+                    <span>GPS:</span>
+                    <div class="gps-indicator inactive" id="gps-status-indicator">
+                      <span class="gps-pulse"></span>
+                      <span id="gps-status-text">Inativo</span>
+                    </div>
+                  </div>
+                  <div id="gps-accuracy-info" style="font-size: 0.75rem; color: var(--text-muted); display: none;">
+                    Precisão: <strong id="gps-accuracy-value">0m</strong>
+                  </div>
+                </div>
+                
+                <button type="button" class="geo-btn" id="btn-capturar-gps" style="width: auto; min-width: 240px; padding: 10px 20px;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>
+                  Capturar Minha Posição GPS
+                </button>
+              </div>
+            </div>
+            
+            <!-- 2. FORMULÁRIO DE CAMPOS ABAIXO -->
+            <form class="form-card" id="form-cadastro-local">
+              <h3 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Dados do Imóvel Rural</h3>
+              
+              <div class="form-grid">
+                
+                <div class="form-group">
+                  <label for="campo-nome">Nome do Local *</label>
+                  <input type="text" id="campo-nome" placeholder="Nome identificador do local" required>
+                </div>
+                
+                <div class="form-group">
+                  <label for="campo-tipo">Tipo de Local *</label>
+                  <select id="campo-tipo" required>
+                    <option value="" disabled selected>Selecione um tipo...</option>
+                    <option value="Residência">Residência</option>
+                    <option value="Escola">Escola</option>
+                    <option value="Posto de Saúde">Posto de Saúde</option>
+                    <option value="Igreja">Igreja</option>
+                    <option value="Comércio">Comércio</option>
+                    <option value="Porto">Porto</option>
+                    <option value="Ponto de Interesse">Ponto de Interesse</option>
+                    <option value="Outro">Outro</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label for="campo-data">Data do Cadastro</label>
+                  <input type="datetime-local" id="campo-data" disabled>
+                </div>
+                
+                <div class="form-group">
+                  <label for="campo-cadastrador">Cadastrador (Nome) *</label>
+                  <input type="text" id="campo-cadastrador" placeholder="Nome do responsável" required>
+                </div>
+                
+                <div class="form-group">
+                  <label for="campo-projeto">Projeto Vinculado</label>
+                  <input type="text" id="campo-projeto" placeholder="Ex: Censo Escolar Rural 2026">
+                </div>
+                
+                <div class="form-group full-width">
+                  <label for="campo-referencia">Ponto de Referência *</label>
+                  <input type="text" id="campo-referencia" placeholder="Ex: Ramal do Brasileirinho, Km 7, próximo ao mercadinho" required>
+                </div>
+                
+                <div class="form-group">
+                  <label for="campo-latitude">Latitude (Y) *</label>
+                  <input type="number" step="any" id="campo-latitude" placeholder="-3.11902" required>
+                </div>
+                
+                <div class="form-group">
+                  <label for="campo-longitude">Longitude (X) *</label>
+                  <input type="number" step="any" id="campo-longitude" placeholder="-60.0217" required>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label for="campo-pluscode">Plus Code Gerado</label>
+                  <input type="text" id="campo-pluscode" placeholder="Calculado automaticamente" readonly style="font-family: var(--font-display); font-weight: 600; color: var(--color-primary);">
+                </div>
+                
+                <div class="form-group full-width">
+                   <label for="campo-observacoes">Observações Adicionais</label>
+                   <textarea id="campo-observacoes" placeholder="Informações de acesso (ex: ramal intrafegável no inverno, acesso por rio), contatos..."></textarea>
+                 </div>
+
+                 <!-- NOVO: Upload de Foto 100% Offline -->
+                 <div class="form-group full-width">
+                   <label>Foto do Imóvel / Local Rural</label>
+                   <div class="upload-container">
+                     <div class="upload-drag-zone" id="area-upload-foto">
+                       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="upload-icon"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                       <span>Arraste uma foto aqui ou <strong>clique para selecionar</strong></span>
+                       <span class="upload-formats">Fotos em JPG, PNG, WEBP (Compactação inteligente em campo)</span>
+                       <input type="file" id="input-upload-foto" accept="image/*" style="display: none;">
+                     </div>
+                     
+                     <div class="upload-preview-container" id="container-preview-foto" style="display: none;">
+                       <div class="upload-preview-card">
+                         <div style="width: 80px; height: 80px; border-radius: var(--radius-sm); overflow: hidden; background-color: var(--bg-primary); border: 1px solid var(--border-color);">
+                           <img src="" alt="Miniatura da Foto" id="preview-img-foto" style="width: 100%; height: 100%; object-fit: cover;">
+                         </div>
+                         <div class="preview-info" style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding-left: 8px;">
+                           <span id="preview-nome-foto" class="file-name" style="font-size: 0.85rem; font-weight: 600; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">foto.jpg</span>
+                           <span id="preview-tamanho-foto" class="file-size" style="font-size: 0.72rem; color: var(--text-muted);">45 KB (otimizado)</span>
+                         </div>
+                         <button type="button" class="btn-remover-foto" id="btn-remover-anexo-foto" title="Excluir Foto" style="background: none; border: none; color: var(--color-danger); cursor: pointer; padding: 8px; transition: var(--transition-fast);">
+                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                         </button>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+                 
+               </div>
+              
+              <div class="form-actions">
+                <button type="button" class="btn-secondary" id="btn-limpar-formulario">Limpar</button>
+                <button type="submit" class="btn-submit">Salvar Cadastro</button>
+              </div>
+            </form>
+            
+          </div>
+          
+        </section>
+        
+        <!-- ==================== TELA 2: DASHBOARD ==================== -->
+        <section class="view-panel" id="view-dashboard">
+          
+          <!-- Grid de Métricas -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-icon total">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </div>
+              <div class="metric-info">
+                <h3>Total Cadastrado</h3>
+                <div class="metric-number" id="metric-total">0</div>
+              </div>
+            </div>
+            
+            <div class="metric-card">
+              <div class="metric-icon sincronizados">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              </div>
+              <div class="metric-info">
+                <h3>Sincronizados</h3>
+                <div class="metric-number" id="metric-sincronizados">0</div>
+              </div>
+            </div>
+            
+            <div class="metric-card">
+              <div class="metric-icon pendentes">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="6.34" y1="17.66" x2="9.17" y2="14.83"></line><line x1="14.83" y1="9.17" x2="17.66" y2="6.34"></line></svg>
+              </div>
+              <div class="metric-info">
+                <h3>Pendentes de Sinc</h3>
+                <div class="metric-number" id="metric-pendentes">0</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Gráficos e Recentes -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Distribuição por Tipo de Local</h3>
+              <div class="bar-chart-container" id="distribuicao-tipos-grafico">
+                <!-- Inserido dinamicamente via JS -->
+                <div class="empty-state">Sem dados de tipos de local cadastrados.</div>
+              </div>
+            </div>
+            
+            <div class="chart-card">
+              <h3>Cadastros Recentes</h3>
+              <div class="recent-list" id="lista-recentes">
+                <!-- Inserido dinamicamente via JS -->
+                <div class="empty-state">Nenhum cadastro recente realizado.</div>
+              </div>
+            </div>
+          <!-- Card de Desenvolvimento / Autoria -->
+          <div class="chart-card dev-credits-card" style="margin-top: 24px; padding: 20px; display: flex; gap: 16px; align-items: center; background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary)); border: 1px solid var(--border-color); flex-wrap: wrap;">
+            <div class="dev-credits-icon" style="background-color: var(--color-primary-light); color: var(--color-primary); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 10px rgba(var(--hue), 90%, 52%, 0.15);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+              <h4 style="font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Desenvolvimento e Responsabilidade Técnica</h4>
+              <p style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 2px;">
+                Geógrafo Charles Silva de Araujo <span style="font-weight: 400; color: var(--text-muted); font-size: 0.75rem;">/ Esp. Geoprocessamento</span>
+              </p>
+              <p style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">
+                CREA - 19430 AM/RN &bull; SEMED / Prefeitura de Manaus
+              </p>
+            </div>
+            <div class="dev-credits-contact" style="font-size: 0.75rem; border-left: 1px solid var(--border-color); padding-left: 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 250px;">
+              <div style="font-weight: 600; color: var(--color-primary); display: flex; align-items: center; gap: 6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <span>(092) 99171-7039</span>
+              </div>
+              <div style="color: var(--text-muted); font-weight: 500;">
+                <a href="mailto:charles.araujo@semed.manaus.am.gov.br" style="color: inherit; text-decoration: none; border-bottom: 1px dashed transparent; transition: var(--transition-fast);" onmouseover="this.style.borderColor='var(--color-primary)'; this.style.color='var(--color-primary)'" onmouseout="this.style.borderColor='transparent'; this.style.color='inherit'">charles.araujo@semed.manaus.am.gov.br</a>
+              </div>
+            </div>
+          </div>
+          
+        </section>
+        
+        <!-- ==================== TELA 3: MAPA GERAL ==================== -->
+        <section class="view-panel" id="view-mapa-view">
+          
+          <div class="map-layout">
+            <div class="map-instructions">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span>Este mapa geral exibe a distribuição espacial de todos os locais atualmente cadastrados. Clique nas marcações azuis para visualizar os detalhes e o Plus Code de cada ponto.</span>
+            </div>
+            <div class="map-container-wrapper">
+              <div id="map"></div>
+            </div>
+          </div>
+          
+        </section>
+        
+        <!-- ==================== TELA 4: TABELA REGISTROS ==================== -->
+        <section class="view-panel" id="view-tabela-view">
+          
+          <div class="table-card">
+            <!-- Barra de Filtros e Busca -->
+            <div class="table-filters">
+              <div class="search-wrapper">
+                <svg class="search-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" class="search-input" id="filtro-busca" placeholder="Buscar por cadastrador, referência ou Plus Code...">
+              </div>
+              
+              <div class="filter-group">
+                <select class="filter-select" id="filtro-tipo">
+                  <option value="">Todos os tipos</option>
+                  <option value="Residência">Residência</option>
+                  <option value="Escola">Escola</option>
+                  <option value="Posto de Saúde">Posto de Saúde</option>
+                  <option value="Igreja">Igreja</option>
+                  <option value="Comércio">Comércio</option>
+                  <option value="Porto">Porto</option>
+                  <option value="Ponto de Interesse">Ponto de Interesse</option>
+                  <option value="Outro">Outro</option>
+                </select>
+                
+                <button class="export-csv-btn" id="btn-tabela-exportar-csv" style="display: flex; align-items: center; gap: 8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+                  <span>Exportar CSV</span>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Grid de Dados -->
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Foto</th>
+                    <th>Nome do Local</th>
+                    <th>Tipo do Local</th>
+                    <th>Plus Code / Coordenadas</th>
+                    <th>Data / Responsável</th>
+                    <th>Projeto / Referência</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="corpo-tabela-registros">
+                  <!-- Inserido dinamicamente via JS -->
+                  <tr>
+                    <td colspan="8" class="empty-state">Nenhum endereço rural cadastrado localmente.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+        </section>
+
+        <!-- ==================== TELA 5: NOVA ABA DE EXPORTAÇÃO ==================== -->
+        <section class="view-panel" id="view-exportar-view">
+          <div class="chart-card" style="margin-bottom: 28px;">
+            <h3 style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+              Painel de Geoprocessamento e Exportações
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 800px;">
+              Exporte todos os endereços rurais atualmente gravados localmente no seu banco IndexedDB para integração em ferramentas externas de geoprocessamento e SIG (como QGIS, ArcGIS, Google Earth Pro, Excel, etc.). Todos os arquivos são processados diretamente na sua máquina de forma rápida e segura.
+            </p>
+            <div style="display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap;">
+              <div style="background-color: var(--bg-primary); padding: 8px 16px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600;">
+                Itens disponíveis para exportação: <span id="exportar-itens-contagem" style="color: var(--color-primary);">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid de Cards de Exportação -->
+          <div class="export-grid">
+            
+            <!-- CARD CSV -->
+            <div class="export-card">
+              <div class="export-card-header">
+                <div class="export-card-icon csv">CSV</div>
+                <h4>Planilha Geral (CSV)</h4>
+              </div>
+              <p class="export-card-desc">
+                Ideal para importar dados no Excel ou Google Sheets. Contém tabelas de metadados completas organizadas por colunas com separador ';' e codificação de caracteres especial para o português (UTF-8 com BOM).
+              </p>
+              <button class="export-card-btn" id="btn-export-csv-aba">Export as CSV</button>
+            </div>
+
+            <!-- CARD GeoJSON -->
+            <div class="export-card">
+              <div class="export-card-header">
+                <div class="export-card-icon geojson">JSON</div>
+                <h4>GeoJSON Geográfico</h4>
+              </div>
+              <p class="export-card-desc">
+                Formato espacial padrão para a web moderna. Ideal para desenvolvedores web, bancos de dados geográficos (PostGIS) e importação direta em ferramentas de SIG como o QGIS e ArcGIS Pro.
+              </p>
+              <button class="export-card-btn" id="btn-export-geojson-aba">Export as GeoJSON</button>
+            </div>
+
+            <!-- CARD KML -->
+            <div class="export-card">
+              <div class="export-card-header">
+                <div class="export-card-icon kml">KML</div>
+                <h4>Google Earth (KML)</h4>
+              </div>
+              <p class="export-card-desc">
+                Formato oficial do Google Earth e Google Maps. Muito prático para visualização de relevo 3D de Manaus e fácil importação rápida em GPS portáteis e aplicativos de localização de smartphones.
+              </p>
+              <button class="export-card-btn" id="btn-export-kml-aba">Export as KML</button>
+            </div>
+
+            <!-- CARD Shapefile -->
+            <div class="export-card">
+              <div class="export-card-header">
+                <div class="export-card-icon shp">SHP</div>
+                <h4>Esri Shapefile (.ZIP)</h4>
+              </div>
+              <p class="export-card-desc">
+                O formato vetorial clássico e mais utilizado no mundo em geoprocessamento. Baixa um arquivo ZIP contendo as camadas de dados prontas de pontos (.shp, .shx, .dbf) para uso profissional no QGIS/ArcGIS.
+              </p>
+              <button class="export-card-btn" id="btn-export-shp-aba">Export as Shapefile</button>
+            </div>
+
+          </div>
+
+          <!-- SEÇÃO DE BACKUP E RESTAURAÇÃO LOCAL -->
+          <div class="chart-card" style="margin-top: 28px;">
+            <h3 style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Backup e Restauração do Banco Local (PWA)
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 800px; margin-bottom: 20px;">
+              Mantenha o controle completo dos seus dados offline. Baixe um backup de segurança contendo todos os cadastros e fotos do IndexedDB local para transferir para outros aparelhos sem depender de conexão de rede.
+            </p>
+            
+            <div class="backup-actions-container" style="display: flex; gap: 20px; flex-wrap: wrap;">
+              <!-- Botão Criar Backup -->
+              <div class="backup-action-card" style="flex: 1; min-width: 250px; background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 20px; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Criar Cópia de Segurança</h4>
+                  <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px;">Gera um arquivo JSON contendo todos os cadastros e fotos armazenados neste navegador.</p>
+                </div>
+                <button class="export-card-btn" id="btn-criar-backup-json" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+                  Criar Backup (.JSON)
+                </button>
+              </div>
+
+              <!-- Botão Restaurar Backup -->
+              <div class="backup-action-card" style="flex: 1; min-width: 250px; background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 20px; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Restaurar Cópia de Segurança</h4>
+                  <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 16px;">Carregue um arquivo .json de backup do Endereço Digital Rural (SEMED) para restaurar ou mesclar dados.</p>
+                </div>
+                <div class="backup-upload-zone" id="area-upload-backup" style="border: 2px dashed var(--border-color); border-radius: var(--radius-sm); padding: 12px; text-align: center; cursor: pointer; transition: var(--transition-fast); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100px;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
+                  <span style="font-size: 0.78rem; font-weight: 500;" id="texto-upload-backup">Clique para importar Backup</span>
+                  <input type="file" id="input-upload-backup" accept=".json" style="display: none;">
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ==================== TELA 6: SOBRE O PROJETO ==================== -->
+        <section class="view-panel" id="view-sobre-view">
+          
+          <!-- Banner Hero Premium -->
+          <div class="about-hero">
+            <div class="about-hero-content">
+              <span class="about-badge">Iniciativa Inovadora</span>
+              <h2>Endereço Digital Rural</h2>
+              <p>Mapeamento inteligente, geoprocessamento sênior e cidadania para as comunidades rurais de Manaus.</p>
+            </div>
+            <div class="about-hero-graphic">
+              <!-- Grid/Mapa representativo vetorial -->
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.1; position: absolute; right: 20px; top: 10px; pointer-events: none;"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><circle cx="12" cy="12" r="3"></circle><path d="M12 2v20M2 12h20"></path></svg>
+            </div>
+          </div>
+
+          <!-- Grid Principal de Conteúdo -->
+          <div class="about-grid">
+            
+            <!-- Coluna 1: O Projeto e Contexto -->
+            <div class="about-column">
+              <div class="about-section-title">
+                <div class="about-title-icon project">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                </div>
+                <h3>O Projeto e sua Relevância</h3>
+              </div>
+              
+              <div class="about-card">
+                <h4>O Desafio da Invisibilidade Geográfica</h4>
+                <p>
+                  Na vasta zona rural e nas comunidades ribeirinhas de Manaus, a ausência de nomes de ruas e numerações residenciais convencionais cria uma barreira invisível. Sem um endereço formal, milhares de famílias sofrem com a falta de acesso a direitos básicos, como o recebimento de correspondências, entregas de insumos e até a precisão de socorro médico emergencial.
+                </p>
+              </div>
+
+              <div class="about-card">
+                <h4>O Papel Estratégico da SEMED</h4>
+                <p>
+                  A <strong>Secretaria Municipal de Educação (SEMED)</strong> de Manaus desenvolveu esta ferramenta como uma solução inovadora de inclusão e logística socioeducacional. O mapeamento preciso de cada residência, escola e ponto de interesse permite otimizar as rotas do transporte escolar rural (terrestre e fluvial), garantindo o acesso digno de crianças e jovens à sala de aula.
+                </p>
+              </div>
+
+              <div class="about-card highlight">
+                <h4>Impacto Direto e Cidadania</h4>
+                <ul class="about-list">
+                  <li>
+                    <strong>Educação Inclusiva:</strong> Garantia de que nenhuma residência de aluno rural fique isolada ou esquecida das rotas de transporte escolar.
+                  </li>
+                  <li>
+                    <strong>Saúde e Resgate:</strong> Permite que serviços como o SAMU e a Defesa Civil localizem residências rurais com rapidez absoluta em situações de emergência.
+                  </li>
+                  <li>
+                    <strong>Identidade Postal:</strong> Atribui um endereço oficial permanente, oferecendo dignidade, identidade geográfica e cidadania real para as famílias da floresta e dos rios.
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Coluna 2: Plus Code -->
+            <div class="about-column">
+              <div class="about-section-title">
+                <div class="about-title-icon pluscode">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                </div>
+                <h3>A Tecnologia Plus Code</h3>
+              </div>
+
+              <div class="about-card">
+                <h4>O que é um Plus Code?</h4>
+                <p>
+                  Criado pelo Google, o <strong>Plus Code</strong> é um padrão de endereço digital universal baseado em latitude e longitude simplificadas. Ele gera um código alfanumérico curto e amigável (como <code>87J3QG2F+4W</code>), que funciona exatamente como um CEP personalizado para qualquer ponto exato do planeta, sem precisar de nomes de ruas.
+                </p>
+              </div>
+
+              <div class="about-card">
+                <h4>Por que usamos no Contexto Rural de Manaus?</h4>
+                <p>
+                  Diferente de sistemas complexos, o Plus Code foi escolhido para o **Endereço Digital Rural** de Manaus pelas seguintes vantagens cruciais:
+                </p>
+                <div class="pluscode-advantages">
+                  <div class="advantage-item">
+                    <span class="advantage-bullet">1</span>
+                    <div>
+                      <strong>Funciona 100% Offline:</strong> Os códigos são gerados de forma puramente matemática localmente no navegador, sem precisar de sinal de internet — ideal para o trabalho em ramais de terra e rios distantes sem conectividade.
+                    </div>
+                  </div>
+                  <div class="advantage-item">
+                    <span class="advantage-bullet">2</span>
+                    <div>
+                      <strong>Extrema Precisão:</strong> Localiza residências com margem de precisão de até 3 metros, permitindo guiar veículos de serviço público diretamente ao ponto cadastrado.
+                    </div>
+                  </div>
+                  <div class="advantage-item">
+                    <span class="advantage-bullet">3</span>
+                    <div>
+                      <strong>Gratuito e Aberto:</strong> É uma tecnologia global de código aberto e livre de patentes, facilmente integrável ao Google Maps, Waze, QGIS e sistemas corporativos.
+                    </div>
+                  </div>
+                  <div class="advantage-item">
+                    <span class="advantage-bullet">4</span>
+                    <div>
+                      <strong>Fácil Comunicação:</strong> Um código curto é muito mais simples de ser falado por telefone para um serviço de socorro ou anotado em uma ficha cadastral do que coordenadas de satélite fracionadas e extensas.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="about-card-info">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; color: var(--color-primary);"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <p>Este sistema atua integrando o geoprocessamento sênior à responsabilidade social, gerando coordenadas e códigos locais para transformar a vida das populações rurais de Manaus.</p>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+        
+        <!-- ==================== TELA 7: CONFIGURAÇÃO DE MAPA OFFLINE ==================== -->
+        <section class="view-panel" id="view-config-mapa-view">
+          
+          <div class="config-layout" style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- Linha superior: Estatísticas de Armazenamento do Dispositivo -->
+            <div class="chart-card">
+              <h3 style="font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                Armazenamento Geral do PWA no Dispositivo
+              </h3>
+              
+              <div class="storage-info-row" style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center;">
+                <div class="storage-visual-progress" style="width: 100px; height: 100px; position: relative; flex-shrink: 0;">
+                  <!-- Círculo SVG de carregamento/progresso -->
+                  <svg width="100" height="100" viewBox="0 0 36 36" style="transform: rotate(-90deg);">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--border-color)" stroke-width="3" />
+                    <path id="storage-circle-fill" class="circle-fill" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--color-primary)" stroke-width="3" stroke-dasharray="0, 100" stroke-linecap="round" style="transition: stroke-dasharray var(--transition-normal);" />
+                  </svg>
+                  <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.85rem; font-weight: 700; font-family: var(--font-display);" id="storage-percent-txt">0%</div>
+                </div>
+                
+                <div class="storage-details-container" style="flex: 1; min-width: 250px;">
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 8px;">
+                    O navegador reserva uma cota de armazenamento local para que o sistema funcione com fotos e mapas 100% offline.
+                  </p>
+                  <div class="storage-metric-bar" style="height: 8px; width: 100%; background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; margin: 12px 0;">
+                    <div id="storage-bar-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--color-primary), hsl(var(--hue), 80%, 65%)); transition: width var(--transition-normal);"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);">
+                    <span>Usado: <strong id="storage-used-val" style="color: var(--text-primary);">0 MB</strong></span>
+                    <span>Disponível: <strong id="storage-quota-val" style="color: var(--text-primary);">0 MB</strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grade de Configurações e Downloads -->
+            <div class="config-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+              
+              <!-- Card 1: Controle e Limpeza de Cache de Mapas -->
+              <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+                <div>
+                  <h3 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary);"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    Gerenciar Cache do Mapa
+                  </h3>
+                  
+                  <div class="cache-status-container" style="background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 16px; border-radius: var(--radius-sm); margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem; color: var(--text-secondary); font-weight: 500;">
+                      <span>Imagens em Cache (Tiles):</span>
+                      <span style="font-weight: 700; color: var(--text-primary);" id="cache-tiles-count">0 tiles</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-secondary); font-weight: 500;">
+                      <span>Espaço Estimado:</span>
+                      <span style="font-weight: 700; color: var(--text-primary);" id="cache-tiles-size">0.00 MB</span>
+                    </div>
+                  </div>
+
+                  <!-- Toggle Switch Cache Automático -->
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px dashed var(--border-color); margin-top: 12px;">
+                    <div style="max-width: 75%;">
+                      <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Cache Automático</h4>
+                      <p style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.3; margin-top: 2px;">Salva imagens do mapa na memória automaticamente à medida que você navega online.</p>
+                    </div>
+                    <label class="switch-toggle" style="position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0;">
+                      <input type="checkbox" id="chk-cache-automatico" checked style="opacity: 0; width: 0; height: 0;">
+                      <span class="slider-toggle" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); border-radius: 24px; transition: .3s; display: block;"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <button class="export-card-btn" id="btn-limpar-cache-mapa" style="width: 100%; background-color: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.2); color: #ef4444; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; margin-top: auto;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                  Limpar Cache de Mapas
+                </button>
+              </div>
+
+              <!-- Card 2: Pré-download Geográfico de Tiles (Mapeador Visual Interativo) -->
+              <div class="chart-card" style="display: flex; flex-direction: column; gap: 14px; grid-column: span 1; min-width: 320px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                  <h3 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #10b981;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Pré-carregar por Área do Mapa
+                  </h3>
+                  <!-- Atalhos Rápidos de Navegação sobrepostos -->
+                  <div style="display: flex; gap: 6px;">
+                    <button type="button" class="theme-toggle-btn" id="btn-dl-ir-gps" title="Centralizar no GPS" style="padding: 6px 10px; font-size: 0.72rem; border-radius: var(--radius-sm);">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></svg>
+                      GPS
+                    </button>
+                    <button type="button" class="theme-toggle-btn" id="btn-dl-ir-ultimo" title="Centralizar no Último Cadastro" style="padding: 6px 10px; font-size: 0.72rem; border-radius: var(--radius-sm);">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                      Último
+                    </button>
+                  </div>
+                </div>
+                
+                <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
+                  Arraste e ajuste a visualização no mapa de **Satélite Híbrido** abaixo. Salvamos automaticamente todas as imagens aéreas enquadradas na tela nos zooms de trabalho (12 a 16).
+                </p>
+
+                <!-- MAPA INTERATIVO MÉDIO DO DOWNLOADER -->
+                <div id="mapa-downloader" style="width: 100%; height: 420px; border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); z-index: 1;"></div>
+                
+                <div class="downloader-controls-panel" style="display: flex; flex-direction: column; gap: 12px; margin-top: 4px;">
+                  
+                  <!-- Estatísticas Dinâmicas Baseadas no Viewport -->
+                  <div class="viewport-stats-row" style="display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: var(--radius-sm);">
+                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                      <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Tiles Enquadrados:</span>
+                      <strong style="font-size: 0.9rem; color: var(--text-primary);" id="dl-mapa-estimativa-tiles">0 tiles</strong>
+                    </div>
+                    <span id="dl-mapa-status-tamanho-badge" class="badge-status-normal" style="font-size: 0.72rem; font-weight: 700; padding: 6px 12px; border-radius: 20px; letter-spacing: 0.3px;">Calculando...</span>
+                  </div>
+
+                  <!-- Painel de Progresso do Download -->
+                  <div id="dl-progress-box" style="display: none; background-color: var(--color-primary-light); border: 1px solid hsla(var(--hue), 90%, 52%, 0.15); padding: 12px 16px; border-radius: var(--radius-sm);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-weight: 600; color: var(--color-primary); margin-bottom: 6px;">
+                      <span id="dl-progress-status">Preparando...</span>
+                      <span id="dl-progress-percent">0%</span>
+                    </div>
+                    <div style="width: 100%; height: 6px; background-color: rgba(255,255,255,0.5); border-radius: 3px; overflow: hidden;">
+                      <div id="dl-progress-bar-fill" style="width: 0%; height: 100%; background-color: var(--color-primary); transition: width 0.15s ease-out;"></div>
+                    </div>
+                  </div>
+                  
+                  <button type="button" class="geo-btn" id="btn-pre-baixar-mapa" style="background-color: var(--color-primary); border-color: var(--color-primary); color: white; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; margin-top: 2px; transition: var(--transition-fast);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dl-btn-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+                    <span>Pré-baixar Imagens da Área Visível</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+      </div>
+      
+    </main>
+    
+    <!-- BOTTOM NAV (Mobile / Tablets - Incluído Exportar!) -->
+    <nav class="bottom-nav">
+      <button class="bottom-nav-item active" data-target="cadastro">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+        <span>Cadastrar</span>
+      </button>
+      <button class="bottom-nav-item" data-target="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="bottom-nav-item" data-target="mapa-view">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>
+        <span>Mapa Geral</span>
+      </button>
+      <button class="bottom-nav-item" data-target="tabela-view">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        <span>Registros</span>
+      </button>
+      <button class="bottom-nav-item" data-target="exportar-view">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+        <span>Exportar</span>
+      </button>
+      <button class="bottom-nav-item" data-target="sobre-view">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <span>Sobre</span>
+      </button>
+    </nav>
+    
+  <!-- MODAL LIGHTBOX PARA VISUALIZADOR DE FOTOS (PREMIUM) -->
+  <div class="lightbox-modal" id="lightbox-anexo" style="display: none;">
+    <div class="lightbox-overlay" id="lightbox-overlay-fechar"></div>
+    <div class="lightbox-content">
+      <button type="button" class="lightbox-close" id="btn-lightbox-fechar">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <img src="" alt="Visualização do Anexo" id="lightbox-img">
+      <div class="lightbox-caption">
+        <h4 id="lightbox-caption-titulo">Nome do Local</h4>
+        <p id="lightbox-caption-sub">Tipo / Cadastrado por Agente</p>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+          crossorigin=""></script>
+          
+  <!-- Biblioteca de Geração de Shapefile no Cliente (Mapbox) -->
+  <script src="https://unpkg.com/@mapbox/shp-write@latest/shpwrite.js"></script>
+          
+  <!-- Módulos de Lógica Offline -->
+  <script src="openlocationcode.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+  
+  <!-- Registro do Service Worker para suporte PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker registrado com sucesso:', reg.scope))
+          .catch(err => console.error('Erro ao registrar Service Worker:', err));
+      });
+    }
+  </script>
+</body>
+</html>

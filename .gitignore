@@ -1,0 +1,7 @@
+# Chrome Debug Profile
+chrome-debug-profile/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
